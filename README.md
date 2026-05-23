@@ -58,25 +58,44 @@
 ---
 ## 1. Installation
 
-Our enviroment is *python3.8, pytorch1.13, cuda11.7*, you can change the following instructions that suitable for your settings.
+Our environment is *python3.8, pytorch1.13, cuda11.7*, tested on Linux (WSL2 Ubuntu 22.04).
+
+### System Dependencies
 
 ```shell
-    sudo apt-get update -y
-    sudo apt-get install libgl1
-    sudo apt-get install libboost-dev
+sudo apt-get update -y
+sudo apt-get install -y libgl1 libboost-dev g++ libgomp1
 ```
 
-- **pytorch3d** [code](https://pytorch3d.org/)
-- **psbody-mesh** [code](https://github.com/MPI-IS/mesh)
-- **Kaolin** [code](https://github.com/NVIDIAGameWorks/kaolin)
-- **torch_geometric** [code](https://data.pyg.org/whl/)
+### Conda Environment
 
+```shell
+conda create -n cloth2tex python=3.8 -y
+conda activate cloth2tex
 ```
+
+### Core Dependencies
+
+```shell
+conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia -y
+conda install -c iopath iopath -y
+conda install -c fvcore -c conda-forge fvcore -y
+conda install -c pytorch3d pytorch3d -y
+
+pip install numpy scipy opencv-python pillow matplotlib tqdm
+```
+
+### PyTorch Geometric
+
+```shell
 pip install torch_geometric
-pip install pyg_lib-0.3.0+pt113cu117-cp38-cp38-linux_x86_64.whl
-pip install torch_cluster-1.6.1+pt113cu117-cp38-cp38-linux_x86_64.whl
-pip install torch_scatter-2.1.1+pt113cu117-cp38-cp38-linux_x86_64.whl
-pip install torch_sparse-0.6.15+pt113cu117-cp38-cp38-linux_x86_64.whl
+pip install pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://data.pyg.org/whl/torch-1.13.1+cu117.html
+```
+
+### psbody-mesh
+
+```shell
+pip install git+https://github.com/MPI-IS/mesh.git
 ```
 
 ---
@@ -95,13 +114,22 @@ We only made **Phase I** publicly available for now.
 
 ### Phase I (w/o automatic scaling mechanism)
 
-``` shell
+```shell
+cd /path/to/Cloth2Tex
+conda activate cloth2tex
 python phase1_inference.py --g 1_wy --s 1.2 --d "20231017_wy" --steps_one 501 --steps_two 1001
 ```
 
 The optimized results are saved in `experiments/20231017_wy`, `x_texture_uv_1000.jpg` is the final UV texture.
 
 Users can check it with **Blender**, remember you should only reserve one material, and remove other redundant materials for textured mesh.
+
+#### Results
+
+Output structure in `experiments/<experiment_name>/`:
+- `x_texture_uv_1000.jpg` — final UV texture map
+- `x_texture_1000.jpg` — rendered texture preview
+- `x_step2_*.jpg` — optimization progress snapshots
 
 ![img](imgs/phase1_demo.png)
 
